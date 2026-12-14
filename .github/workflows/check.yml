@@ -1,0 +1,19 @@
+name: Python syntax
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  py-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile all Python sources
+        run: find src -type f -name '*.py' -exec python -m py_compile {} +
