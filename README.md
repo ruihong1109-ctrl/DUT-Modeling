@@ -8,6 +8,10 @@
 
 **[去 Releases 下载 DUT-Lingshui-Campus.blend](https://github.com/ruihong1109-ctrl/DUT-Modeling/releases)** · [图片来源和模型审计](docs/AUDIT.md) · [素材使用与署名](LICENSE-ASSETS.md)
 
+**看视频：** 口播正片《24小时！我让 GPT-6.3 Astra，重建了我的大学…》[B站](https://www.bilibili.com/video/BV15pCQzhEzy/) · 宣传片《凌工路二号》[B站](https://www.bilibili.com/video/BV1xoCUz6E51/) · 作者主页 [卑微小宏1109](https://space.bilibili.com/521567477)
+
+觉得有意思的话，点右上角的 ⭐ **Star** 支持一下。也欢迎大工的同学提 Issue 或 Pull Request，一起把校园补得更完整。
+
 工程约 **907 MB**，有 **22,527,472 个网格面**和 **20,476 个场景物件**。三个场景共用这套物件，统计面数时共享网格只算一次。数字来自原工程的 `build/validate_release.json` 和交付记录。
 
 ## 逛一圈凌水
@@ -140,3 +144,5 @@ clang -O2 -fobjc-arc src/apple_readback.m -framework Foundation \
 ## English
 
 DUT-Modeling is an unofficial, editable Blender reconstruction of Dalian University of Technology’s Lingshui campus. GPT-6.3 Astra built it from scratch in 24 hours using Codex in continuous mode. [Download the model](https://github.com/ruihong1109-ctrl/DUT-Modeling/releases) and open it in Blender 4.5.9 LTS. For an aerial view, choose the still scene “取景 · 校园静帧” and camera A11. Code is licensed under MIT and original model assets and renders under CC BY 4.0. Map data © OpenStreetMap contributors, ODbL 1.0.
+
+Watch the videos on Bilibili: [the 24-hour build](https://www.bilibili.com/video/BV15pCQzhEzy/) and [the campus film “Linggong Road No. 2”](https://www.bilibili.com/video/BV1xoCUz6E51/). If you like the project, a ⭐ Star helps.
