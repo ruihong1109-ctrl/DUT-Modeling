@@ -63,7 +63,11 @@ def engine(s,eng='CYCLES',samples=16):
   s.cycles.denoising_prefilter='FAST';s.cycles.sample_clamp_indirect=3;s.cycles.use_adaptive_sampling=True
   s.cycles.adaptive_threshold=.055
   s.cycles.use_animated_seed=False;s.cycles.blur_glossy=.65
-  s.render.use_persistent_data=True
+  # Opt out of retaining Cycles data between frames on memory-constrained runs.
+  cache=os.getenv('DUT_PERSISTENT_DATA','1').strip().lower()
+  if cache not in ('1','true','yes','on','0','false','no','off'):
+   raise ValueError('DUT_PERSISTENT_DATA must be 0 or 1')
+  s.render.use_persistent_data=cache in ('1','true','yes','on')
  else:
   ee=s.eevee;ee.taa_render_samples=samples;ee.use_fast_gi=True;ee.fast_gi_method='AMBIENT_OCCLUSION_ONLY'
   ee.fast_gi_distance=5.9;ee.fast_gi_resolution='2';ee.fast_gi_quality=.66;ee.fast_gi_ray_count=4;ee.fast_gi_step_count=12
