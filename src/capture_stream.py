@@ -49,17 +49,22 @@ class Archive:
   vertices=np.empty((len(co),4),np.float32)
   vertices[:,:3]=co
   vertices[:,3].view('I')[:]=shade
+  # Vertex scratch buffers must not overlap the triangle packing peak.
+  del co,normals,shade
   triangles=data.loop_triangles
   nf=len(triangles)
   idx=field(triangles,'vertices',np.int32,3)
-  span=field(triangles,'polygon_index',np.int32)
+  faces=np.empty((nf,4),np.uint32)
+  faces[:,:3]=idx
+  del idx
   mtx=field(data.polygons,'material_index',np.int32)
   smooth=field(data.polygons,'use_smooth',np.bool_)
   mats=np.array([tint(sl.material)for sl in ob.material_slots] or [0xadadae],dtype=np.uint32)
   color=mats[np.minimum(mtx,len(mats)-1)] | (smooth.astype(np.uint32)<<24)
-  faces=np.empty((nf,4),np.uint32)
-  faces[:,:3]=idx;faces[:,3]=color[span]
-  info=dict(id=slot,name=data.name,offset=self.bin.tell(),vertices=len(co),faces=len(data.polygons),triangles=nf,lo=mn.tolist(),hi=mx.tolist(),species=data.get('species',''),detail=int(data.get('detail',-1)))
+  del mtx,smooth
+  span=field(triangles,'polygon_index',np.int32)
+  faces[:,3]=color[span]
+  info=dict(id=slot,name=data.name,offset=self.bin.tell(),vertices=len(vertices),faces=len(data.polygons),triangles=nf,lo=mn.tolist(),hi=mx.tolist(),species=data.get('species',''),detail=int(data.get('detail',-1)))
   # Every block is aligned to 16 bytes.
   vertices.tofile(self.bin);faces.tofile(self.bin)
   self.index.write(json.dumps(info,ensure_ascii=False)+'\n')
