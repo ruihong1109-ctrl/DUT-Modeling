@@ -34,7 +34,10 @@ def allocate(rows,fps=30,rate=1.0):
    j=hi
  return plan
 def ease0(t):return t-.485*sin(2*pi*t)/(2*pi)
-def readlog(path):return [json.loads(r)for r in Path(path).read_text().splitlines()]
+def readlog(path):
+ # Keep the parsed records, without retaining a second copy of every JSON line.
+ with Path(path).open() as stream:
+  return [json.loads(row) for row in stream]
 if __name__=='__main__':
  src=sys.argv[1]
  frames=int(sys.argv[2]) if len(sys.argv)>2 else 30
