@@ -26,11 +26,18 @@ def grade(v):
  # in the display-referred gamma space
  g=(s[:,:,1]*172+s[:,:,2]*54+s[:,:,0]*18)//244
  return (float(g.mean()),float(g.std()),float(g[24:72,36:108].std()),float(np.mean(np.abs(np.diff(g)))) ,float(np.mean(np.abs(np.diff(g,axis=0)))))
+def completed(slot, count, base=OUT):
+ m=base/('part%02d'%slot)
+ video=m.with_suffix('.mp4')
+ if video.exists() and m.with_suffix('.json').exists() and checksize(video,count):
+  print('Already complete',slot,video,count,flush=True)
+  return True
+ return False
+
 def assemble(slot,c0,c1,begin,end,label,ms,ob,fs,base=OUT,sample=False):
  m=base/('part%02d'%slot);video=m.with_suffix('.mp4')
  meta=m.with_suffix('.json')
- if video.exists()and meta.exists()and not sample and checksize(video,end-begin):
-  print('Already complete',slot,video,end-begin,flush=True);return
+ if not sample and completed(slot,end-begin,base):return
  job=m.with_suffix('.job');tmp=m.with_suffix('.part.mp4')
  aa=int(os.getenv('AA','4'));ss=int(os.getenv('SMAP','2816'))
  assert len(fs)==end-begin
@@ -72,11 +79,15 @@ def assemble(slot,c0,c1,begin,end,label,ms,ob,fs,base=OUT,sample=False):
 def produce(indices,sample=None):
  t=time.time()
  cv2.setNumThreads(1)
- ms,ob,data=stock(ROOT)
- fs=frames(data,W,H,None,RATE)
- assert len(fs)==BODY
+ fs=None
  for slot,c0,c1,begin,end,label in parts():
   if indices and slot not in indices:continue
+  # A fully checkpointed run needs neither geometry nor camera interpolation.
+  if fs is None:
+   if not sample and completed(slot,end-begin):continue
+   ms,ob,data=stock(ROOT)
+   fs=frames(data,W,H,None,RATE)
+   assert len(fs)==BODY
   if sample:
    picked=[j for j in range(begin,end) if sample[0]<=fs[j][0]<=sample[1]]
    if not picked:continue
