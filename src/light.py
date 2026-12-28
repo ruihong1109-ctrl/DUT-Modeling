@@ -49,15 +49,19 @@ def design(s,mode='day'):
 def engine(s,eng='CYCLES',samples=16):
  s.render.engine=eng
  if eng=='CYCLES':
-  p=bpy.context.preferences.addons['cycles'].preferences
-  try:
-   if os.getenv('CPU_ONLY'):
-    s.render.threads_mode='FIXED';s.render.threads=int(os.getenv('CPU_ONLY','3'));s.cycles.denoising_use_gpu=False
-    raise ValueError('Use CPU for a small image proof')
-   p.compute_device_type='METAL';p.refresh_devices()
-   for d in p.devices:d.use=d.type=='METAL'
-   s.cycles.device='GPU'
-  except:s.cycles.device='CPU'
+  if os.getenv('CPU_ONLY'):
+   from render_threads import render_threads
+   cpu_threads=int(os.environ['CPU_ONLY'])
+   if cpu_threads<1:raise ValueError('CPU_ONLY must be a positive integer')
+   s.render.threads_mode='FIXED';s.render.threads=render_threads(cpu_threads)
+   s.cycles.device='CPU'
+  else:
+   p=bpy.context.preferences.addons['cycles'].preferences
+   try:
+    p.compute_device_type='METAL';p.refresh_devices()
+    for d in p.devices:d.use=d.type=='METAL'
+    s.cycles.device='GPU'
+   except Exception:s.cycles.device='CPU'
   s.cycles.samples=samples;s.cycles.max_bounces=4;s.cycles.diffuse_bounces=2;s.cycles.glossy_bounces=2
   s.cycles.use_denoising=True;s.cycles.denoising_use_gpu=not bool(os.getenv('CPU_ONLY'));s.cycles.denoising_quality='BALANCED'
   s.cycles.denoising_prefilter='FAST';s.cycles.sample_clamp_indirect=3;s.cycles.use_adaptive_sampling=True

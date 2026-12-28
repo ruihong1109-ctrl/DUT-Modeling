@@ -1,6 +1,8 @@
 """Read-only proof. Inspect all 12 extra viewpoints in the fully populated model."""
 from pathlib import Path
 import sys,bpy,os,time,math,json
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from render_threads import render_threads
 s=bpy.context.scene;D=bpy.data
 assert not bpy.utils.blend_paths(absolute=False,packed=False)
 assert len(s.timeline_markers)==35 and len(D.collections['取景参考'].objects)==12
@@ -13,7 +15,7 @@ assert bpy.context.scene==s and s.frame_current==1 and len(s.timeline_markers)==
 assert s.camera.name.startswith('A01 · ') and s.camera!=master.camera
 assert not s.render.use_motion_blur and not s.render.use_compositing
 s.render.resolution_percentage=int(os.getenv('SIZE','45'))
-s.render.threads_mode='FIXED';s.render.threads=6
+s.render.threads_mode='FIXED';s.render.threads=render_threads()
 s.cycles.samples=int(os.getenv('PP','12'))
 assert s.cycles.device=='CPU' and not s.render.use_persistent_data
 s.render.use_motion_blur=False
@@ -30,7 +32,7 @@ for cam in sorted(D.collections['取景参考'].objects,key=lambda o:(o.name[:3]
   assert s.camera==cam and s.frame_current==frame
   assert s.render.resolution_x==s.render.resolution_y==3210
   s.render.resolution_percentage=int(os.getenv('MAPSIZE','31'))
-  s.render.threads_mode='FIXED';s.render.threads=6
+  s.render.threads_mode='FIXED';s.render.threads=render_threads()
   s.cycles.samples=int(os.getenv('PP','12'))
  elif s!=tt:
   bpy.context.window.scene=tt

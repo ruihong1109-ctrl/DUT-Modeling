@@ -5,6 +5,7 @@ import bpy
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 sys.path.insert(0,str(Path.cwd()/'src'))
+from render_threads import render_threads
 from production_rig import *
 from stillpoints import STILLS,point,old
 from navlayers import GATES
@@ -23,7 +24,7 @@ def go():
  s.cycles.max_bounces=int(os.getenv('BOUNCES','3'))
  s.render.image_settings.file_format='PNG'
  s.render.image_settings.color_depth='8';s.render.image_settings.color_mode='RGB'
- s.render.threads_mode='FIXED';s.render.threads=6
+ s.render.threads_mode='FIXED';s.render.threads=render_threads()
  s.render.use_persistent_data=bool(os.getenv('PERSIST'))
  s.render.use_motion_blur=bool(os.getenv('MB'))
  if os.getenv('WATERKEY'):

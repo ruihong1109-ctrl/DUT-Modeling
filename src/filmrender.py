@@ -2,6 +2,7 @@
 import bpy,sys,os,time,json,hashlib,math
 from pathlib import Path
 sys.path.insert(0,str(Path.cwd()/'src'))
+from render_threads import render_threads
 from light import *
 from filmplan import *
 from rig import poses,studio_rate
@@ -49,7 +50,7 @@ def render(s,folder,keys):
  defaults={ob.name:ob.hide_render for ob in s.objects}
  s.render.use_file_extension=True
  s.render.use_persistent_data=True
- s.render.threads_mode='FIXED';s.render.threads=6
+ s.render.threads_mode='FIXED';s.render.threads=render_threads()
  eng=os.getenv('ENGINE','CYCLES')
  engine(s,eng,16)
  marks=[]
