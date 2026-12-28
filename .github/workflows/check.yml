@@ -1,6 +1,11 @@
 name: Python syntax
 
-on: [push, pull_request]
+on:
+  push:
+    # Agent branches are validated in the pull request, including later pushes.
+    branches-ignore: ['codex/**']
+    tags: ['**']
+  pull_request:
 
 permissions:
   contents: read
