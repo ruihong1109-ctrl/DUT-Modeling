@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from render_threads import render_threads
 import bpy
 from mathutils import Vector
 import filmrender
@@ -82,7 +83,7 @@ def setup(s, size, motion):
     r.image_settings.color_depth = '8'
     r.image_settings.compression = 13
     r.threads_mode = 'FIXED'
-    r.threads = 6
+    r.threads = render_threads()
     r.use_file_extension = True
     r.use_motion_blur = motion
     r.motion_blur_shutter = .409

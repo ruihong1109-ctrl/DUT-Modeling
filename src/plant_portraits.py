@@ -3,6 +3,7 @@ from pathlib import Path
 import bpy,math,numpy as np,os,time,sys,json
 from mathutils import Vector
 sys.path.insert(0,str(Path.cwd()/'src'))
+from render_threads import render_threads
 import herbarium as h
 D=bpy.data;S=bpy.context.scene
 def say(*a):print(*a,flush=True)
@@ -17,7 +18,7 @@ def stage():
   for d in pref.devices:d.use=d.type=='METAL'
   assert any(d.use for d in pref.devices)
   S.cycles.device='GPU'
- S.render.threads_mode='FIXED';S.render.threads=6
+ S.render.threads_mode='FIXED';S.render.threads=render_threads()
  S.render.resolution_percentage=100;S.render.resolution_x=S.render.resolution_y=int(os.getenv('PX','448'))
  S.render.use_persistent_data=True;S.cycles.samples=int(os.getenv('SS','16'));S.cycles.max_bounces=4
  S.cycles.diffuse_bounces=2;S.cycles.glossy_bounces=1

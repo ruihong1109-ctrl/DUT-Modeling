@@ -1,13 +1,15 @@
 """Proof in the actual unmodified file. Changes sample count, resolution and path only."""
 from pathlib import Path
 import sys,os,bpy,time,json
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from render_threads import render_threads
 s=bpy.context.scene
 assert not bpy.utils.blend_paths(absolute=False,packed=False)
 assert s.cycles.device=='CPU' and s.render.engine=='CYCLES'
 assert s.view_layers[0].use and sum(layer.use for layer in s.view_layers)==1
 assert s.render.resolution_x==1920 and s.render.resolution_y==1080 and s.render.use_motion_blur
 s.render.resolution_percentage=int(os.getenv('SIZE','33'));s.cycles.samples=int(os.getenv('PP','8'))
-s.render.threads_mode='FIXED';s.render.threads=6
+s.render.threads_mode='FIXED';s.render.threads=render_threads()
 out=Path('preview/fullscene')/os.getenv('RUN','check')
 out.mkdir(exist_ok=True,parents=True)
 for f in map(int,sys.argv[sys.argv.index('--')+1:]):
